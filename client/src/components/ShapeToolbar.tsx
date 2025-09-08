@@ -36,6 +36,30 @@ const shapes = [
     label: 'Triangle',
     tooltip: 'Drag to add triangle',
   },
+  {
+    type: 'bezier',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M3 12 Q8 4 12 12 T21 12" />
+        <circle cx="3" cy="12" r="1.5" fill="currentColor" />
+        <circle cx="8" cy="4" r="1.5" fill="currentColor" />
+        <circle cx="16" cy="4" r="1.5" fill="currentColor" />
+        <circle cx="21" cy="12" r="1.5" fill="currentColor" />
+      </svg>
+    ),
+    label: 'Bezier',
+    tooltip: 'Drag to add bezier curve',
+  },
+  {
+    type: 'text',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
+        <path d="M5 4h14c.55 0 1 .45 1 1s-.45 1-1 1h-5v11c0 .55-.45 1-1 1s-1-.45-1-1V6H5c-.55 0-1-.45-1-1s.45-1 1-1z"/>
+      </svg>
+    ),
+    label: 'Text',
+    tooltip: 'Drag to add text label',
+  },
 ];
 
 export default function ShapeToolbar({ onClearCanvas, onExportCanvas }: ShapeToolbarProps) {
