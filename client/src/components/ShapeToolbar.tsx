@@ -8,19 +8,31 @@ interface ShapeToolbarProps {
 const shapes = [
   {
     type: 'circle',
-    icon: 'fas fa-circle',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
+        <circle cx="12" cy="12" r="10" />
+      </svg>
+    ),
     label: 'Circle',
     tooltip: 'Drag to add circle',
   },
   {
     type: 'rectangle',
-    icon: 'fas fa-square',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+      </svg>
+    ),
     label: 'Rectangle',
     tooltip: 'Drag to add rectangle',
   },
   {
     type: 'triangle',
-    icon: 'fas fa-play',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
+        <path d="M12 2 L22 20 L2 20 Z" />
+      </svg>
+    ),
     label: 'Triangle',
     tooltip: 'Drag to add triangle',
   },
@@ -37,7 +49,9 @@ export default function ShapeToolbar({ onClearCanvas, onExportCanvas }: ShapeToo
       {/* Panel Header */}
       <div className="p-4 border-b border-border">
         <h1 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <i className="fas fa-shapes text-primary"></i>
+          <svg viewBox="0 0 24 24" className="w-5 h-5 text-primary" fill="currentColor">
+            <path d="M12 2 L22 20 L2 20 Z M3 6 h18 v12 h-18 z M12 8 a4 4 0 1 1 0 8 a4 4 0 0 1 0-8"/>
+          </svg>
           Shape Tools
         </h1>
         <p className="text-sm text-muted-foreground mt-1">Drag shapes to canvas</p>
@@ -54,8 +68,8 @@ export default function ShapeToolbar({ onClearCanvas, onExportCanvas }: ShapeToo
             onDragStart={(e) => handleDragStart(e, shape.type)}
           >
             <div className="flex flex-col items-center gap-2">
-              <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                <i className={`${shape.icon} text-primary-foreground text-xl ${shape.type === 'triangle' ? 'rotate-90' : ''}`}></i>
+              <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-primary-foreground">
+                {shape.icon}
               </div>
               <span className="text-sm font-medium text-foreground">{shape.label}</span>
             </div>
