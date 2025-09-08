@@ -138,6 +138,44 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
     ];
   }
 
+  function generateBezierVertices(shape: any): number[] {
+    // Default control points if not specified
+    const controlPoints = shape.controlPoints || [
+      { x: shape.x, y: shape.y + shape.height / 2 },
+      { x: shape.x + shape.width * 0.25, y: shape.y },
+      { x: shape.x + shape.width * 0.75, y: shape.y + shape.height },
+      { x: shape.x + shape.width, y: shape.y + shape.height / 2 }
+    ];
+
+    const vertices = [];
+    const segments = 50; // Number of line segments to approximate the curve
+
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      
+      // Cubic bezier curve calculation
+      const invT = 1 - t;
+      const invT2 = invT * invT;
+      const invT3 = invT2 * invT;
+      const t2 = t * t;
+      const t3 = t2 * t;
+
+      const x = invT3 * controlPoints[0].x + 
+                3 * invT2 * t * controlPoints[1].x + 
+                3 * invT * t2 * controlPoints[2].x + 
+                t3 * controlPoints[3].x;
+
+      const y = invT3 * controlPoints[0].y + 
+                3 * invT2 * t * controlPoints[1].y + 
+                3 * invT * t2 * controlPoints[2].y + 
+                t3 * controlPoints[3].y;
+
+      vertices.push(x, y);
+    }
+
+    return vertices;
+  }
+
   function render(shapes: any[], zoom: number = 1, panOffset: { x: number; y: number } = { x: 0, y: 0 }) {
     if (!gl) return;
     
@@ -172,6 +210,13 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
           vertices = generateTriangleVertices(shape.x, shape.y, shape.width, shape.height);
           colors = Array(vertices.length / 2).fill([r, g, b]).flat();
           break;
+        case 'bezier':
+          vertices = generateBezierVertices(shape);
+          colors = Array(vertices.length / 2).fill([r, g, b]).flat();
+          break;
+        case 'text':
+          // Text will be rendered using 2D context overlay
+          return;
       }
 
       if (vertices.length === 0) return;
@@ -191,6 +236,8 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
       // Draw the shape
       if (shape.type === 'circle') {
         gl.drawArrays(gl.TRIANGLE_FAN, 0, vertices.length / 2);
+      } else if (shape.type === 'bezier') {
+        gl.drawArrays(gl.LINE_STRIP, 0, vertices.length / 2);
       } else {
         gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 2);
       }
@@ -244,6 +291,20 @@ export function findShapeAt(shapes: any[], x: number, y: number): any | null {
         break;
       case 'triangle':
         // Simple bounding box check for triangle
+        if (x >= shape.x && x <= shape.x + shape.width &&
+            y >= shape.y && y <= shape.y + shape.height) {
+          return shape;
+        }
+        break;
+      case 'bezier':
+        // Bounding box check for bezier curve
+        if (x >= shape.x && x <= shape.x + shape.width &&
+            y >= shape.y && y <= shape.y + shape.height) {
+          return shape;
+        }
+        break;
+      case 'text':
+        // Bounding box check for text
         if (x >= shape.x && x <= shape.x + shape.width &&
             y >= shape.y && y <= shape.y + shape.height) {
           return shape;
