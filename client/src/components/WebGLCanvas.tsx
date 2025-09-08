@@ -100,7 +100,6 @@ export default function WebGLCanvas({
     
     if (clickedShape) {
       // Shape dragging mode
-      console.log('Clicked shape:', clickedShape, 'at world coords:', worldX, worldY);
       onShapeSelect(clickedShape.id);
       isDraggingRef.current = true;
       isPanningRef.current = false; // Ensure panning is disabled
@@ -112,7 +111,6 @@ export default function WebGLCanvas({
       canvas.style.cursor = 'grabbing';
     } else {
       // Canvas panning mode
-      console.log('Starting pan at canvas coords:', x, y);
       onShapeSelect(null);
       isDraggingRef.current = false; // Ensure shape dragging is disabled
       isPanningRef.current = true;
