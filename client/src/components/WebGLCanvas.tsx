@@ -187,6 +187,7 @@ export default function WebGLCanvas({
               linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px)
             `,
             backgroundSize: `${20 * zoom}px ${20 * zoom}px`,
+            backgroundPosition: `${panOffset.x}px ${panOffset.y}px`,
           }}
         />
       )}

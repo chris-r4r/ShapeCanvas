@@ -43,14 +43,18 @@ export default function ShapeEditor() {
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const canvasX = e.clientX - rect.left;
+    const canvasY = e.clientY - rect.top;
+
+    // Transform canvas coordinates to world coordinates accounting for pan and zoom
+    const worldX = (canvasX - panOffset.x) / zoom;
+    const worldY = (canvasY - panOffset.y) / zoom;
 
     const newShape: Shape = {
       id: nanoid(),
       type: shapeType,
-      x: Math.max(0, x - 25), // Center the shape on drop point
-      y: Math.max(0, y - 25),
+      x: Math.max(0, worldX - 25), // Center the shape on drop point
+      y: Math.max(0, worldY - 25),
       width: 50,
       height: 50,
       color: getRandomColor(),
@@ -59,7 +63,7 @@ export default function ShapeEditor() {
 
     setShapes(prev => [...prev, newShape]);
     setSelectedShapeId(newShape.id);
-  }, []);
+  }, [panOffset, zoom]);
 
   const handleCanvasDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -86,8 +90,20 @@ export default function ShapeEditor() {
     }
   }, []);
 
-  const handleZoomChange = useCallback((newZoom: number) => {
+  const handleZoomChange = useCallback((newZoom: number, mouseX?: number, mouseY?: number) => {
+    if (mouseX !== undefined && mouseY !== undefined) {
+      // Zoom at cursor position
+      const zoomRatio = newZoom / zoom;
+      const newPanX = mouseX - (mouseX - panOffset.x) * zoomRatio;
+      const newPanY = mouseY - (mouseY - panOffset.y) * zoomRatio;
+      
+      setPanOffset({ x: newPanX, y: newPanY });
+    }
     setZoom(newZoom);
+  }, [zoom, panOffset]);
+
+  const handlePanChange = useCallback((newPanOffset: { x: number; y: number }) => {
+    setPanOffset(newPanOffset);
   }, []);
 
   const handleZoomIn = useCallback(() => {
@@ -127,7 +143,9 @@ export default function ShapeEditor() {
             selectedShapeId={selectedShapeId}
             gridEnabled={gridEnabled}
             zoom={zoom}
+            panOffset={panOffset}
             onZoomChange={handleZoomChange}
+            onPanChange={handlePanChange}
             onDrop={handleCanvasDrop}
             onDragOver={handleCanvasDragOver}
           />
