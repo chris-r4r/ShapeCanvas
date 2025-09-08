@@ -82,6 +82,9 @@ export default function WebGLCanvas({
   }, [shapes, zoom, panOffset]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -97,8 +100,10 @@ export default function WebGLCanvas({
     
     if (clickedShape) {
       // Shape dragging mode
+      console.log('Clicked shape:', clickedShape, 'at world coords:', worldX, worldY);
       onShapeSelect(clickedShape.id);
       isDraggingRef.current = true;
+      isPanningRef.current = false; // Ensure panning is disabled
       selectedShapeRef.current = clickedShape;
       dragOffsetRef.current = {
         x: worldX - clickedShape.x,
@@ -107,7 +112,9 @@ export default function WebGLCanvas({
       canvas.style.cursor = 'grabbing';
     } else {
       // Canvas panning mode
+      console.log('Starting pan at canvas coords:', x, y);
       onShapeSelect(null);
+      isDraggingRef.current = false; // Ensure shape dragging is disabled
       isPanningRef.current = true;
       panStartRef.current = { x, y };
       canvas.style.cursor = 'grabbing';
@@ -122,8 +129,11 @@ export default function WebGLCanvas({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    if (isDraggingRef.current && selectedShapeRef.current) {
-      // Shape dragging
+    if (isDraggingRef.current && selectedShapeRef.current && !isPanningRef.current) {
+      // Shape dragging has priority
+      e.preventDefault();
+      e.stopPropagation();
+      
       const worldX = (x - panOffset.x) / zoom;
       const worldY = (y - panOffset.y) / zoom;
       
@@ -131,8 +141,11 @@ export default function WebGLCanvas({
       const newY = worldY - dragOffsetRef.current.y;
 
       onShapeMove(selectedShapeRef.current.id, newX, newY);
-    } else if (isPanningRef.current) {
+    } else if (isPanningRef.current && !isDraggingRef.current) {
       // Canvas panning
+      e.preventDefault();
+      e.stopPropagation();
+      
       const deltaX = x - panStartRef.current.x;
       const deltaY = y - panStartRef.current.y;
       
