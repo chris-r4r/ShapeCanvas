@@ -85,6 +85,10 @@ export default function ShapeEditor() {
     }
   }, []);
 
+  const handleZoomChange = useCallback((newZoom: number) => {
+    setZoom(newZoom);
+  }, []);
+
   const handleZoomIn = useCallback(() => {
     setZoom(prev => Math.min(prev + 0.1, 2));
   }, []);
@@ -122,6 +126,7 @@ export default function ShapeEditor() {
             selectedShapeId={selectedShapeId}
             gridEnabled={gridEnabled}
             zoom={zoom}
+            onZoomChange={handleZoomChange}
             onDrop={handleCanvasDrop}
             onDragOver={handleCanvasDragOver}
           />

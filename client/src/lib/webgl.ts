@@ -2,7 +2,7 @@ export interface WebGLShapeRenderer {
   gl: WebGLRenderingContext;
   program: WebGLProgram;
   cleanup: () => void;
-  render: (shapes: any[]) => void;
+  render: (shapes: any[], zoom?: number) => void;
   resize: (width: number, height: number) => void;
 }
 
@@ -138,14 +138,19 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
     ];
   }
 
-  function render(shapes: any[]) {
+  function render(shapes: any[], zoom: number = 1) {
+    if (!gl) return;
+    
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(1.0, 1.0, 1.0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.useProgram(program);
     gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-    gl.uniformMatrix3fv(transformLocation, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    
+    // Apply zoom transformation
+    const transform = [zoom, 0, 0, 0, zoom, 0, 0, 0, 1];
+    gl.uniformMatrix3fv(transformLocation, false, transform);
 
     shapes.forEach(shape => {
       let vertices: number[] = [];
@@ -197,6 +202,7 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
   }
 
   function cleanup() {
+    if (!gl) return;
     gl.deleteProgram(program);
     gl.deleteShader(vertexShader);
     gl.deleteShader(fragmentShader);

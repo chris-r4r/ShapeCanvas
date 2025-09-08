@@ -9,6 +9,7 @@ interface WebGLCanvasProps {
   selectedShapeId: string | null;
   gridEnabled: boolean;
   zoom: number;
+  onZoomChange: (zoom: number) => void;
   onDrop: (e: React.DragEvent) => void;
   onDragOver: (e: React.DragEvent) => void;
 }
@@ -20,6 +21,7 @@ export default function WebGLCanvas({
   selectedShapeId,
   gridEnabled,
   zoom,
+  onZoomChange,
   onDrop,
   onDragOver,
 }: WebGLCanvasProps) {
@@ -69,7 +71,7 @@ export default function WebGLCanvas({
 
   useEffect(() => {
     if (rendererRef.current && shapes) {
-      rendererRef.current.render(shapes);
+      rendererRef.current.render(shapes, zoom);
     }
   }, [shapes, zoom]);
 
@@ -124,6 +126,14 @@ export default function WebGLCanvas({
     handleMouseUp();
   }, [handleMouseUp]);
 
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const zoomSpeed = 0.1;
+    const delta = e.deltaY < 0 ? zoomSpeed : -zoomSpeed;
+    const newZoom = Math.max(0.5, Math.min(2, zoom + delta));
+    onZoomChange(newZoom);
+  }, [zoom, onZoomChange]);
+
   return (
     <div className="h-full bg-card rounded-xl shadow-sm border border-border overflow-hidden relative">
       {gridEnabled && (
@@ -147,6 +157,7 @@ export default function WebGLCanvas({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
+        onWheel={handleWheel}
         onDrop={onDrop}
         onDragOver={onDragOver}
       >
