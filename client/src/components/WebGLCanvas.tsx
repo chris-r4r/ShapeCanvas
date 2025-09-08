@@ -163,7 +163,9 @@ export default function WebGLCanvas({
       >
         <div className="flex items-center justify-center h-full text-muted-foreground">
           <div className="text-center">
-            <i className="fas fa-exclamation-triangle text-4xl mb-4"></i>
+            <svg viewBox="0 0 24 24" className="w-16 h-16 mb-4 mx-auto" fill="currentColor">
+              <path d="M12 2L1 21h22L12 2zm0 3.9L19.5 19H4.5L12 5.9zM11 14v2h2v-2h-2zm0-6v4h2V8h-2z"/>
+            </svg>
             <p className="text-lg font-medium">WebGL not supported</p>
             <p className="text-sm">Please use a modern browser with WebGL support</p>
           </div>
@@ -173,16 +175,22 @@ export default function WebGLCanvas({
       {shapes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center text-muted-foreground bg-card/80 backdrop-blur-sm rounded-lg p-8 border border-border/50">
-            <i className="fas fa-mouse-pointer text-4xl mb-4"></i>
+            <svg viewBox="0 0 24 24" className="w-16 h-16 mb-4 mx-auto" fill="currentColor">
+              <path d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z"/>
+            </svg>
             <h3 className="text-xl font-semibold mb-2">Start Creating</h3>
             <p className="text-sm mb-4">Drag shapes from the left panel onto this canvas</p>
             <div className="flex items-center justify-center gap-4 text-xs">
               <div className="flex items-center gap-1">
-                <i className="fas fa-hand-rock"></i>
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
+                  <path d="M13,6V11H18V7.75L22.25,12L18,16.25V13H13V18H16.25L12,22.25L7.75,18H11V13H6V16.25L1.75,12L6,7.75V11H11V6H7.75L12,1.75L16.25,6H13Z"/>
+                </svg>
                 <span>Drag to add</span>
               </div>
               <div className="flex items-center gap-1">
-                <i className="fas fa-arrows-alt"></i>
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
+                  <path d="M13,6V11H18V7.75L22.25,12L18,16.25V13H13V18H16.25L12,22.25L7.75,18H11V13H6V16.25L1.75,12L6,7.75V11H11V6H7.75L12,1.75L16.25,6H13Z"/>
+                </svg>
                 <span>Click to move</span>
               </div>
             </div>
