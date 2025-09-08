@@ -1,0 +1,100 @@
+import { Card } from '@/components/ui/card';
+
+interface ShapeToolbarProps {
+  onClearCanvas: () => void;
+  onExportCanvas: () => void;
+}
+
+const shapes = [
+  {
+    type: 'circle',
+    icon: 'fas fa-circle',
+    label: 'Circle',
+    tooltip: 'Drag to add circle',
+  },
+  {
+    type: 'rectangle',
+    icon: 'fas fa-square',
+    label: 'Rectangle',
+    tooltip: 'Drag to add rectangle',
+  },
+  {
+    type: 'triangle',
+    icon: 'fas fa-play',
+    label: 'Triangle',
+    tooltip: 'Drag to add triangle',
+  },
+];
+
+export default function ShapeToolbar({ onClearCanvas, onExportCanvas }: ShapeToolbarProps) {
+  const handleDragStart = (e: React.DragEvent, shapeType: string) => {
+    e.dataTransfer.setData('text/plain', shapeType);
+    e.dataTransfer.effectAllowed = 'copy';
+  };
+
+  return (
+    <div className="w-60 bg-card border-r border-border flex flex-col shadow-sm">
+      {/* Panel Header */}
+      <div className="p-4 border-b border-border">
+        <h1 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <i className="fas fa-shapes text-primary"></i>
+          Shape Tools
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">Drag shapes to canvas</p>
+      </div>
+      
+      {/* Shape Icons Grid */}
+      <div className="flex-1 p-4 space-y-3">
+        {shapes.map((shape) => (
+          <div
+            key={shape.type}
+            className="relative group cursor-grab active:cursor-grabbing bg-secondary hover:bg-accent rounded-lg p-6 text-center transition-all border border-border"
+            draggable="true"
+            data-testid={`shape-${shape.type}`}
+            onDragStart={(e) => handleDragStart(e, shape.type)}
+          >
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                <i className={`${shape.icon} text-primary-foreground text-xl ${shape.type === 'triangle' ? 'rotate-90' : ''}`}></i>
+              </div>
+              <span className="text-sm font-medium text-foreground">{shape.label}</span>
+            </div>
+            
+            {/* Tooltip */}
+            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-popover text-popover-foreground px-2 py-1 rounded shadow-md text-xs whitespace-nowrap border border-border z-50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              {shape.tooltip}
+            </div>
+          </div>
+        ))}
+        
+        {/* Spacer */}
+        <div className="border-t border-border my-4"></div>
+        
+        {/* Additional Tools Section */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-2">Tools</h3>
+          
+          {/* Clear Canvas */}
+          <button
+            className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            onClick={onClearCanvas}
+            data-testid="button-clear-canvas"
+          >
+            <i className="fas fa-trash-alt mr-2"></i>
+            Clear Canvas
+          </button>
+          
+          {/* Export */}
+          <button
+            className="w-full bg-muted hover:bg-accent text-muted-foreground hover:text-accent-foreground px-4 py-2 rounded-md text-sm font-medium transition-colors border border-border"
+            onClick={onExportCanvas}
+            data-testid="button-export-canvas"
+          >
+            <i className="fas fa-download mr-2"></i>
+            Export
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
