@@ -30,6 +30,7 @@ export default function WebGLCanvas({
   onDragOver,
 }: WebGLCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textCanvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WebGLShapeRenderer | null>(null);
   const isDraggingRef = useRef(false);
   const isPanningRef = useRef(false);
@@ -39,6 +40,7 @@ export default function WebGLCanvas({
 
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
+    const textCanvas = textCanvasRef.current;
     if (!canvas || !rendererRef.current) return;
 
     const rect = canvas.getBoundingClientRect();
@@ -50,8 +52,63 @@ export default function WebGLCanvas({
     canvas.style.width = `${rect.width}px`;
     canvas.style.height = `${rect.height}px`;
     
+    if (textCanvas) {
+      textCanvas.width = rect.width * devicePixelRatio;
+      textCanvas.height = rect.height * devicePixelRatio;
+      textCanvas.style.width = `${rect.width}px`;
+      textCanvas.style.height = `${rect.height}px`;
+    }
+    
     rendererRef.current.resize(canvas.width, canvas.height);
   }, []);
+
+  const renderTextShapes = useCallback(() => {
+    const textCanvas = textCanvasRef.current;
+    if (!textCanvas) return;
+
+    const ctx = textCanvas.getContext('2d');
+    if (!ctx) return;
+
+    // Clear the text canvas
+    ctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+
+    // Scale for device pixel ratio
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+
+    // Apply zoom and pan transformations
+    ctx.save();
+    ctx.scale(zoom, zoom);
+    ctx.translate(panOffset.x / zoom, panOffset.y / zoom);
+
+    // Render text shapes
+    shapes.forEach(shape => {
+      if (shape.type === 'text') {
+        const fontSize = (shape.fontSize || 16) * zoom;
+        const fontFamily = shape.fontFamily || 'Arial, sans-serif';
+        
+        ctx.font = `${fontSize}px ${fontFamily}`;
+        ctx.fillStyle = shape.color;
+        ctx.textBaseline = 'top';
+        
+        const text = shape.text || 'Text';
+        ctx.fillText(text, shape.x, shape.y);
+
+        // Draw cursor if editing
+        if (shape.editing && shape.cursorPosition !== undefined) {
+          const textWidth = ctx.measureText(text.substring(0, shape.cursorPosition)).width;
+          ctx.strokeStyle = shape.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(shape.x + textWidth, shape.y);
+          ctx.lineTo(shape.x + textWidth, shape.y + fontSize);
+          ctx.stroke();
+        }
+      }
+    });
+
+    ctx.restore();
+  }, [shapes, zoom, panOffset]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -78,8 +135,9 @@ export default function WebGLCanvas({
   useEffect(() => {
     if (rendererRef.current && shapes) {
       rendererRef.current.render(shapes, zoom, panOffset);
+      renderTextShapes();
     }
-  }, [shapes, zoom, panOffset]);
+  }, [shapes, zoom, panOffset, renderTextShapes]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -225,6 +283,13 @@ export default function WebGLCanvas({
           </div>
         </div>
       </canvas>
+
+      {/* Text overlay canvas */}
+      <canvas
+        ref={textCanvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        data-testid="text-canvas"
+      />
 
       {shapes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
