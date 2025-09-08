@@ -9,7 +9,9 @@ interface WebGLCanvasProps {
   selectedShapeId: string | null;
   gridEnabled: boolean;
   zoom: number;
-  onZoomChange: (zoom: number) => void;
+  panOffset: { x: number; y: number };
+  onZoomChange: (zoom: number, mouseX?: number, mouseY?: number) => void;
+  onPanChange: (panOffset: { x: number; y: number }) => void;
   onDrop: (e: React.DragEvent) => void;
   onDragOver: (e: React.DragEvent) => void;
 }
@@ -21,14 +23,18 @@ export default function WebGLCanvas({
   selectedShapeId,
   gridEnabled,
   zoom,
+  panOffset,
   onZoomChange,
+  onPanChange,
   onDrop,
   onDragOver,
 }: WebGLCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WebGLShapeRenderer | null>(null);
   const isDraggingRef = useRef(false);
+  const isPanningRef = useRef(false);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
+  const panStartRef = useRef({ x: 0, y: 0 });
   const selectedShapeRef = useRef<Shape | null>(null);
 
   const resizeCanvas = useCallback(() => {
@@ -71,9 +77,9 @@ export default function WebGLCanvas({
 
   useEffect(() => {
     if (rendererRef.current && shapes) {
-      rendererRef.current.render(shapes, zoom);
+      rendererRef.current.render(shapes, zoom, panOffset);
     }
-  }, [shapes, zoom]);
+  }, [shapes, zoom, panOffset]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     const canvas = canvasRef.current;
@@ -83,41 +89,68 @@ export default function WebGLCanvas({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    const clickedShape = findShapeAt(shapes, x, y);
+    // Transform mouse coordinates to world coordinates accounting for pan and zoom
+    const worldX = (x - panOffset.x) / zoom;
+    const worldY = (y - panOffset.y) / zoom;
+
+    const clickedShape = findShapeAt(shapes, worldX, worldY);
     
     if (clickedShape) {
+      // Shape dragging mode
       onShapeSelect(clickedShape.id);
       isDraggingRef.current = true;
       selectedShapeRef.current = clickedShape;
       dragOffsetRef.current = {
-        x: x - clickedShape.x,
-        y: y - clickedShape.y,
+        x: worldX - clickedShape.x,
+        y: worldY - clickedShape.y,
       };
       canvas.style.cursor = 'grabbing';
     } else {
+      // Canvas panning mode
       onShapeSelect(null);
+      isPanningRef.current = true;
+      panStartRef.current = { x, y };
+      canvas.style.cursor = 'grabbing';
     }
-  }, [shapes, onShapeSelect]);
+  }, [shapes, onShapeSelect, panOffset, zoom]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     const canvas = canvasRef.current;
-    if (!canvas || !isDraggingRef.current || !selectedShapeRef.current) return;
+    if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    const newX = x - dragOffsetRef.current.x;
-    const newY = y - dragOffsetRef.current.y;
+    if (isDraggingRef.current && selectedShapeRef.current) {
+      // Shape dragging
+      const worldX = (x - panOffset.x) / zoom;
+      const worldY = (y - panOffset.y) / zoom;
+      
+      const newX = worldX - dragOffsetRef.current.x;
+      const newY = worldY - dragOffsetRef.current.y;
 
-    onShapeMove(selectedShapeRef.current.id, newX, newY);
-  }, [onShapeMove]);
+      onShapeMove(selectedShapeRef.current.id, newX, newY);
+    } else if (isPanningRef.current) {
+      // Canvas panning
+      const deltaX = x - panStartRef.current.x;
+      const deltaY = y - panStartRef.current.y;
+      
+      onPanChange({
+        x: panOffset.x + deltaX,
+        y: panOffset.y + deltaY
+      });
+      
+      panStartRef.current = { x, y };
+    }
+  }, [onShapeMove, onPanChange, panOffset, zoom]);
 
   const handleMouseUp = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     isDraggingRef.current = false;
+    isPanningRef.current = false;
     selectedShapeRef.current = null;
     canvas.style.cursor = 'crosshair';
   }, []);
@@ -128,10 +161,19 @@ export default function WebGLCanvas({
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
     const zoomSpeed = 0.1;
     const delta = e.deltaY < 0 ? zoomSpeed : -zoomSpeed;
     const newZoom = Math.max(0.5, Math.min(2, zoom + delta));
-    onZoomChange(newZoom);
+    
+    // Calculate zoom at cursor position
+    onZoomChange(newZoom, mouseX, mouseY);
   }, [zoom, onZoomChange]);
 
   return (

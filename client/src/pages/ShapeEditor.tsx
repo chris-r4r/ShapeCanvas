@@ -16,6 +16,7 @@ export default function ShapeEditor() {
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [gridEnabled, setGridEnabled] = useState(true);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
 
   const handleShapeMove = useCallback((shapeId: string, x: number, y: number) => {
     setShapes(prev => prev.map(shape => 

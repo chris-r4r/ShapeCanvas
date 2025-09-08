@@ -2,7 +2,7 @@ export interface WebGLShapeRenderer {
   gl: WebGLRenderingContext;
   program: WebGLProgram;
   cleanup: () => void;
-  render: (shapes: any[], zoom?: number) => void;
+  render: (shapes: any[], zoom?: number, panOffset?: { x: number; y: number }) => void;
   resize: (width: number, height: number) => void;
 }
 
@@ -138,7 +138,7 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
     ];
   }
 
-  function render(shapes: any[], zoom: number = 1) {
+  function render(shapes: any[], zoom: number = 1, panOffset: { x: number; y: number } = { x: 0, y: 0 }) {
     if (!gl) return;
     
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -148,8 +148,8 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
     gl.useProgram(program);
     gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     
-    // Apply zoom transformation
-    const transform = [zoom, 0, 0, 0, zoom, 0, 0, 0, 1];
+    // Apply zoom and pan transformation
+    const transform = [zoom, 0, panOffset.x, 0, zoom, panOffset.y, 0, 0, 1];
     gl.uniformMatrix3fv(transformLocation, false, transform);
 
     shapes.forEach(shape => {
