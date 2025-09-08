@@ -198,7 +198,9 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
   function resize(width: number, height: number) {
     canvas.width = width;
     canvas.height = height;
-    gl.viewport(0, 0, width, height);
+    if (gl) {
+      gl.viewport(0, 0, width, height);
+    }
   }
 
   function cleanup() {
