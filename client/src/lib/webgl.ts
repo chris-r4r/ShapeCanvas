@@ -149,7 +149,9 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): WebGLShapeRender
     gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     
     // Apply zoom and pan transformation
-    const transform = [zoom, 0, panOffset.x, 0, zoom, panOffset.y, 0, 0, 1];
+    // Matrix format: [scaleX, 0, translateX, 0, scaleY, translateY, 0, 0, 1]
+    // But WebGL expects column-major order: [scaleX, 0, 0, 0, scaleY, 0, translateX, translateY, 1]
+    const transform = [zoom, 0, 0, 0, zoom, 0, panOffset.x, panOffset.y, 1];
     gl.uniformMatrix3fv(transformLocation, false, transform);
 
     shapes.forEach(shape => {

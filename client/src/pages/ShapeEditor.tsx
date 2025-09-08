@@ -92,10 +92,13 @@ export default function ShapeEditor() {
 
   const handleZoomChange = useCallback((newZoom: number, mouseX?: number, mouseY?: number) => {
     if (mouseX !== undefined && mouseY !== undefined) {
-      // Zoom at cursor position
-      const zoomRatio = newZoom / zoom;
-      const newPanX = mouseX - (mouseX - panOffset.x) * zoomRatio;
-      const newPanY = mouseY - (mouseY - panOffset.y) * zoomRatio;
+      // Calculate world position at mouse cursor before zoom
+      const worldXBefore = (mouseX - panOffset.x) / zoom;
+      const worldYBefore = (mouseY - panOffset.y) / zoom;
+      
+      // After zoom, calculate what the pan offset should be to keep the world position under the cursor
+      const newPanX = mouseX - worldXBefore * newZoom;
+      const newPanY = mouseY - worldYBefore * newZoom;
       
       setPanOffset({ x: newPanX, y: newPanY });
     }
